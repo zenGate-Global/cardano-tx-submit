@@ -1,0 +1,33 @@
+services:
+  cardano-tx-submit:
+    container_name: cardano-tx-submit
+    build: .
+    restart: on-failure
+    volumes:
+      - cardano-compose-stacks-main_node-ipc:/ipc
+      - ./resources:/config
+      - ./logs:/app/logs
+    ports:
+      - "20091:8091"
+    command: [
+      "--config-path", "/config/conf.json",
+      "--log4rs-path", "/config/log4rs.yaml",
+      "--host", "0.0.0.0",
+      "--port", "8091"
+    ]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "200k"
+        max-file: "10"
+    networks:
+      - cardano_network
+
+volumes:
+  cardano-compose-stacks-main_node-ipc:
+    external: true
+
+networks:
+  cardano_network:
+    name: cardano-compose-stacks-main_default
+    external: true
